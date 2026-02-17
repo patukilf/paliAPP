@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>PaliaCare — Asistente Cuidados Paliativos</title>
+<style>
+:root {
+  --bg: #F0F4F3;
+  --surface: #FFFFFF;
+  --surface-alt: #E8F0EE;
+  --primary: #2A7D6E;
+  --primary-light: #3A9D8E;
+  --primary-dark: #1D5C50;
+  --primary-bg: #E0F2EE;
+  --accent: #3B82A0;
+  --accent-bg: #E4F1F7;
+  --text: #1A2E2A;
+  --text-secondary: #4A6A62;
+  --text-muted: #7A9A92;
+  --border: #C8D8D4;
+  --border-light: #DDE8E5;
+  --danger: #C0392B;
+  --danger-bg: #FDEDEB;
+  --danger-border: #E8AFA8;
+  --warning: #D4870E;
+  --warning-bg: #FFF5E0;
+  --warning-border: #F0D89A;
+  --success: #27AE60;
+  --success-bg: #E8F8EF;
+  --shadow-sm: 0 1px 3px rgba(26,46,42,0.06);
+  --shadow-md: 0 4px 12px rgba(26,46,42,0.08);
+  --shadow-lg: 0 8px 24px rgba(26,46,42,0.10);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --radius-lg: 16px;
+  --transition: 0.2s ease;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  font-size: 16px;
+  -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Segoe UI', -apple-system, system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  padding-bottom: 80px;
+}
+
+/* === HEADER === */
+.app-header {
+  background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 60%, var(--primary-light) 100%);
+  color: white;
+  padding: 16px 20px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 12px rgba(26,46,42,0.15);
+}
+
+.header-inner {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.app-logo {
+  width: 40px; height: 40px;
+  background: rgba(255,255,255,0.2);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+  flex-shrink: 0;
+}
+
+.header-text h1 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.header-text p {
+  font-size: 0.75rem;
+  opacity: 0.85;
+  font-weight: 400;
+}
+
+/* === NAVIGATION TABS === */
+.nav-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-light);
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  position: sticky;
+  top: 72px;
+  z-index: 90;
+}
+.nav-tabs::-webkit-scrollbar { display: none; }
+
+.nav-tab {
+  flex-shrink: 0;
+  padding: 10px 16px;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-tab:hover { background: var(--surface-alt); }
+.nav-tab.active {
+  background: var(--primary-bg);
+  color: var(--primary-dark);
+}
+
+.nav-tab-icon {
+  font-size: 1rem;
+}
+
+/* === MAIN CONTAINER === */
+.main-container {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+.section { display: none; }
+.section.active { display: block; animation: fadeIn 0.25s ease; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* === CARDS === */
+.card {
+  background: var(--surface);
+  border-radius: var(--radius);
+  padding: 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+}
+
+.card-title {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.card-title .icon { font-size: 1.2rem; }
+
+/* === FORM ELEMENTS === */
+.form-group {
+  margin-bottom: 14px;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  margin-bottom: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.form-control {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 1rem;
+  color: var(--text);
+  background: var(--surface);
+  transition: var(--transition);
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.form-control:focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(42,125,110,0.12);
+}
+
+select.form-control {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%234A6A62' stroke-width='2.5'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 36px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+/* === BUTTONS === */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border: none;
+  border-radius: var(--radius-sm);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  width: 100%;
+  touch-action: manipulation;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: white;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-primary:active { transform: scale(0.98); }
+
+.btn-secondary {
+  background: var(--surface-alt);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+}
+.btn-secondary:hover { background: var(--border-light); }
+
+.btn-warning {
+  background: var(--warning);
+  color: white;
+}
+.btn-warning:hover { opacity: 0.9; }
+
+.btn-sm {
+  padding: 9px 16px;
+  font-size: 0.85rem;
+}
+
+.btn-group {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.btn-group .btn { flex: 1; }
+
+/* === RESULT BOX === */
+.result-box {
+  background: var(--primary-bg);
+  border: 1.5px solid var(--primary);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  margin-top: 16px;
+  display: none;
+}
+
+.result-box.visible { display: block; animation: fadeIn 0.3s ease; }
+
+.result-box h4 {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 10px;
+}
+
+.result-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: 1px solid rgba(42,125,110,0.15);
+}
+.result-item:last-child { border-bottom: none; }
+
+.result-label {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+}
+
+.result-value {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
+.result-value.large {
+  font-size: 1.5rem;
+}
+
+/* === ALERTS === */
+.alert {
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  margin-bottom: 14px;
+  line-height: 1.5;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.alert-icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+.alert-danger {
+  background: var(--danger-bg);
+  border: 1.5px solid var(--danger-border);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.alert-warning {
+  background: var(--warning-bg);
+  border: 1.5px solid var(--warning-border);
+  color: #8B6914;
+}
+
+.alert-info {
+  background: var(--accent-bg);
+  border: 1.5px solid #A8D0E0;
+  color: #1A5570;
+}
+
+/* === ACCORDION === */
+.accordion-item {
+  background: var(--surface);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+
+.accordion-header {
+  width: 100%;
+  padding: 14px 18px;
+  border: none;
+  background: transparent;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  text-align: left;
+  transition: var(--transition);
+}
+
+.accordion-header:hover { background: var(--surface-alt); }
+.accordion-header.open { background: var(--primary-bg); color: var(--primary-dark); }
+
+.accordion-arrow {
+  transition: transform 0.25s ease;
+  font-size: 0.8rem;
+}
+.accordion-header.open .accordion-arrow { transform: rotate(180deg); }
+
+.accordion-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease;
+}
+
+.accordion-content {
+  padding: 14px 18px 18px;
+  font-size: 0.9rem;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.accordion-content strong {
+  color: var(--text);
+}
+
+.drug-box {
+  background: var(--surface-alt);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  margin: 8px 0;
+  border-left: 3px solid var(--primary);
+}
+
+.drug-box .drug-name {
+  font-weight: 700;
+  color: var(--primary-dark);
+  font-size: 0.92rem;
+}
+
+.drug-box .drug-dose {
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  margin-top: 2px;
+}
+
+.non-pharm {
+  background: var(--accent-bg);
+  border-radius: var(--radius-sm);
+  padding: 10px 14px;
+  margin: 8px 0;
+  font-style: italic;
+  border-left: 3px solid var(--accent);
+}
+
+/* === SCALE FORMS === */
+.scale-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 14px;
+  margin-bottom: 6px;
+  background: var(--surface);
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition);
+  font-size: 0.9rem;
+}
+
+.scale-option:hover { border-color: var(--primary); }
+.scale-option.selected {
+  border-color: var(--primary);
+  background: var(--primary-bg);
+}
+
+.scale-option input[type="radio"] {
+  width: 18px; height: 18px;
+  accent-color: var(--primary);
+  flex-shrink: 0;
+}
+
+.scale-score-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 14px;
+  background: var(--primary);
+  color: white;
+  font-size: 0.82rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.score-result {
+  text-align: center;
+  padding: 20px;
+  border-radius: var(--radius);
+  margin-top: 16px;
+}
+
+.score-result .score-number {
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.score-result .score-label {
+  font-size: 0.85rem;
+  margin-top: 6px;
+  font-weight: 600;
+}
+
+.score-result .score-interp {
+  font-size: 0.92rem;
+  margin-top: 8px;
+  line-height: 1.5;
+}
+
+.score-good { background: var(--success-bg); color: #1A7A40; }
+.score-moderate { background: var(--warning-bg); color: #8B6914; }
+.score-poor { background: var(--danger-bg); color: var(--danger); }
+
+/* === INFUSOR SECTION === */
+.drug-input-row {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+  align-items: end;
+  margin-bottom: 10px;
+}
+
+.drug-input-row .form-group { margin-bottom: 0; }
+
+.amp-info {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+/* === TABLE === */
+.ref-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.85rem;
+  margin: 10px 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--border-light);
+}
+
+.ref-table th {
+  background: var(--primary-bg);
+  color: var(--primary-dark);
+  font-weight: 700;
+  text-align: left;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.ref-table td {
+  padding: 9px 12px;
+  border-top: 1px solid var(--border-light);
+}
+
+.ref-table tr:nth-child(even) td { background: var(--surface-alt); }
+
+/* === FOOTER === */
+.app-footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border-light);
+  padding: 16px 20px;
+  text-align: center;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 80;
+}
+
+.footer-warning {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* === UTILITIES === */
+.mt-2 { margin-top: 8px; }
+.mt-3 { margin-top: 12px; }
+.mt-4 { margin-top: 16px; }
+.mb-2 { margin-bottom: 8px; }
+.mb-3 { margin-bottom: 12px; }
+.text-center { text-align: center; }
+.text-sm { font-size: 0.85rem; }
+.text-muted { color: var(--text-muted); }
+.fw-bold { font-weight: 700; }
+
+.divider {
+  height: 1px;
+  background: var(--border-light);
+  margin: 16px 0;
+}
+
+.tag {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.tag-primary { background: var(--primary-bg); color: var(--primary-dark); }
+.tag-danger { background: var(--danger-bg); color: var(--danger); }
+
+/* === RESPONSIVE === */
+@media (max-width: 480px) {
+  .form-row { grid-template-columns: 1fr; }
+  .drug-input-row { grid-template-columns: 1fr; }
+  .btn-group { flex-direction: column; }
+  .nav-tab { padding: 8px 12px; font-size: 0.78rem; }
+  .main-container { padding: 12px; }
+}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="app-header">
+  <div class="header-inner">
+    <div class="app-logo">⚕</div>
+    <div class="header-text">
+      <h1>PaliaCare</h1>
+      <p>Asistente de Decisión en Cuidados Paliativos</p>
+    </div>
+  </div>
+</header>
+
+<!-- NAVIGATION -->
+<nav class="nav-tabs" id="navTabs">
+  <button class="nav-tab active" data-section="opioids">
+    <span class="nav-tab-icon">💊</span> Opioides
+  </button>
+  <button class="nav-tab" data-section="symptoms">
+    <span class="nav-tab-icon">📋</span> Síntomas
+  </button>
+  <button class="nav-tab" data-section="infusor">
+    <span class="nav-tab-icon">💉</span> Infusores
+  </button>
+  <button class="nav-tab" data-section="scales">
+    <span class="nav-tab-icon">📊</span> Escalas
+  </button>
+</nav>
+
+<!-- MAIN CONTENT -->
+<main class="main-container">
+
+  <!-- ========== SECTION 1: OPIOID ROTATION ========== -->
+  <div class="section active" id="sec-opioids">
+    <div class="card">
+      <div class="card-title">
+        <span class="icon">🔄</span> Calculadora de Rotación de Opioides
+      </div>
+
+      <div class="alert alert-info">
+        <span class="alert-icon">ℹ️</span>
+        <div>Ratios de conversión basados en 30 mg de Morfina Oral como dosis equianalgésica de referencia (GPC SECPAL).</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Opioide Actual</label>
+        <select class="form-control" id="opioidFrom">
+          <option value="">— Seleccionar —</option>
+          <option value="morfina_oral">Morfina Oral</option>
+          <option value="morfina_sc">Morfina Subcutánea</option>
+          <option value="oxicodona_oral">Oxicodona Oral</option>
+          <option value="fentanilo_td">Fentanilo Transdérmico (mcg/h)</option>
+          <option value="hidromorfona_oral">Hidromorfona Oral</option>
+          <option value="tapentadol_oral">Tapentadol Oral</option>
+          <option value="tramadol_oral">Tramadol Oral</option>
+        </select>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" id="lblDoseFrom">Dosis (mg/día)</label>
+          <input type="number" class="form-control" id="doseFrom" placeholder="0" min="0" step="any">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Vía Actual</label>
+          <select class="form-control" id="routeFrom">
+            <option value="oral">Oral</option>
+            <option value="sc">Subcutánea</option>
+            <option value="td">Transdérmica</option>
+            <option value="iv">Intravenosa</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+
+      <div class="form-group">
+        <label class="form-label">Opioide Destino</label>
+        <select class="form-control" id="opioidTo">
+          <option value="">— Seleccionar —</option>
+          <option value="morfina_oral">Morfina Oral</option>
+          <option value="morfina_sc">Morfina Subcutánea</option>
+          <option value="oxicodona_oral">Oxicodona Oral</option>
+          <option value="fentanilo_td">Fentanilo Transdérmico (mcg/h)</option>
+          <option value="hidromorfona_oral">Hidromorfona Oral</option>
+          <option value="tapentadol_oral">Tapentadol Oral</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Vía Destino</label>
+        <select class="form-control" id="routeTo">
+          <option value="oral">Oral</option>
+          <option value="sc">Subcutánea</option>
+          <option value="td">Transdérmica</option>
+          <option value="iv">Intravenosa</option>
+        </select>
+      </div>
+
+      <button class="btn btn-primary" onclick="calcOpioid()">Calcular Conversión</button>
+
+      <div class="result-box" id="opioidResult">
+        <h4>Resultado de la Conversión</h4>
+        <div id="opioidResultContent"></div>
+      </div>
+
+      <div class="btn-group mt-3" id="opioidSafetyBtns" style="display:none;">
+        <button class="btn btn-warning btn-sm" onclick="applyReduction(25)">Reducción 25%</button>
+        <button class="btn btn-warning btn-sm" onclick="applyReduction(50)">Reducción 50%</button>
+      </div>
+
+      <div class="result-box" id="rescueResult" style="margin-top:10px;">
+        <h4>🚑 Dosis de Rescate</h4>
+        <div id="rescueContent"></div>
+      </div>
+    </div>
+
+    <!-- Reference table -->
+    <div class="card">
+      <div class="card-title"><span class="icon">📖</span> Tabla de Equianalgesia de Referencia</div>
+      <table class="ref-table">
+        <thead>
+          <tr><th>Opioide</th><th>Dosis Equianalgésica</th><th>Ratio a Morfina Oral</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Morfina Oral</td><td>30 mg</td><td>1:1</td></tr>
+          <tr><td>Morfina SC/IM</td><td>15 mg</td><td>2:1 (oral:SC)</td></tr>
+          <tr><td>Morfina IV</td><td>10 mg</td><td>3:1 (oral:IV)</td></tr>
+          <tr><td>Oxicodona Oral</td><td>15-20 mg</td><td>1.5-2:1</td></tr>
+          <tr><td>Fentanilo TD</td><td>12.5 mcg/h</td><td>mcg/h × 2.4 = mg/24h MO</td></tr>
+          <tr><td>Hidromorfona Oral</td><td>6 mg</td><td>5:1</td></tr>
+          <tr><td>Tapentadol Oral</td><td>75-100 mg</td><td>~3:1</td></tr>
+          <tr><td>Tramadol Oral</td><td>150 mg</td><td>5:1 (T:MO)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========== SECTION 2: SYMPTOM CONTROL ========== -->
+  <div class="section" id="sec-symptoms">
+    <div class="card">
+      <div class="card-title"><span class="icon">📋</span> Control de Síntomas — Pautas Rápidas</div>
+
+      <!-- Disnea -->
+      <div class="accordion-item">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>😮‍💨 Disnea</span>
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <strong>Tratamiento de primera línea:</strong>
+            <div class="drug-box">
+              <div class="drug-name">Morfina</div>
+              <div class="drug-dose">• Oral: 5-10 mg/4-6h (inicio en opioid-naïve: 2.5-5 mg)<br>• SC: 2.5-5 mg/4h o 10-20 mg/24h en infusor<br>• Si ya toma opioides: aumentar dosis basal un 25-50%</div>
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Midazolam (si ansiedad asociada)</div>
+              <div class="drug-dose">• SC: 2.5-5 mg/4h o 15-30 mg/24h en infusor</div>
+            </div>
+            <div class="non-pharm">
+              <strong>Medidas no farmacológicas:</strong> Uso de ventilador o abanico directo a la cara del paciente. Posición semiincorporada. Ambiente fresco y ventilado. Técnicas de relajación y respiración.
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Oxígeno</div>
+              <div class="drug-dose">Solo si hipoxemia documentada (SatO₂ &lt; 90%). No aporta beneficio en disnea sin hipoxemia (evidencia SECPAL).</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Náuseas -->
+      <div class="accordion-item">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🤢 Náuseas y Vómitos</span>
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <strong>Según mecanismo:</strong>
+            <div class="drug-box">
+              <div class="drug-name">Metoclopramida (procinético — estasis gástrico)</div>
+              <div class="drug-dose">• 10-20 mg/8h VO o SC<br>• Máx: 30 mg/día VO, 60 mg/día SC<br>• Evitar en obstrucción intestinal completa</div>
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Haloperidol (central — opioides, metabólica)</div>
+              <div class="drug-dose">• 1.5-5 mg/día VO o SC (dosis única nocturna o repartida)<br>• Especialmente útil en náuseas por opioides</div>
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Ondansetrón (si refractariedad)</div>
+              <div class="drug-dose">• 4-8 mg/8h VO, SC o IV</div>
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Dexametasona (coadyuvante)</div>
+              <div class="drug-dose">• 4-8 mg/día VO o SC<br>• Especialmente útil en obstrucción intestinal, HIC</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estertores -->
+      <div class="accordion-item">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🫁 Estertores (Fase de Agonía)</span>
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <div class="alert alert-warning">
+              <span class="alert-icon">⚠️</span>
+              <div>Explicar a la familia que los estertores no causan sufrimiento al paciente. Son el síntoma que más angustia genera en los cuidadores.</div>
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Butilbromuro de hioscina (Buscapina®)</div>
+              <div class="drug-dose">• SC: 20 mg/6h en bolos<br>• Infusor: 60-120 mg/24h<br>• No atraviesa BHE: no produce sedación</div>
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Escopolamina (Bromhidrato de hioscina)</div>
+              <div class="drug-dose">• SC: 0.5 mg/4-6h<br>• Infusor: 1.5-3 mg/24h<br>• Atraviesa BHE: efecto sedante añadido</div>
+            </div>
+            <div class="non-pharm">
+              <strong>Medidas posturales:</strong> Decúbito lateral. Aspiración suave solo si muy superficial. Evitar hidratación IV innecesaria.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Delirium -->
+      <div class="accordion-item">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🧠 Delirium</span>
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <strong>1. Identificar y corregir causas reversibles:</strong> Fármacos (opioides, benzodiacepinas, anticolinérgicos), retención urinaria, impactación fecal, hipercalcemia, infección.
+            <div class="drug-box">
+              <div class="drug-name">Haloperidol (1ª elección)</div>
+              <div class="drug-dose">• Delirium leve-moderado: 0.5-2 mg/8-12h VO o SC<br>• Delirium severo/agitado: 2-5 mg SC, repetir a los 30 min si precisa<br>• Infusor: 5-15 mg/24h<br>• Máx recomendada: 20 mg/día</div>
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Levomepromazina (agitación intensa / refractario)</div>
+              <div class="drug-dose">• SC: 12.5-25 mg/4-6h<br>• Infusor: 50-200 mg/24h<br>• Mayor efecto sedante. Útil como 2ª línea</div>
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Midazolam (delirium hiperactivo refractario)</div>
+              <div class="drug-dose">• SC: 5 mg bolo + 30-60 mg/24h infusor<br>• Usar solo si Haloperidol + Levomepromazina insuficientes<br>• Considerar indicación de sedación paliativa</div>
+            </div>
+            <div class="non-pharm">
+              <strong>Medidas no farmacológicas:</strong> Reorientación frecuente. Ambiente tranquilo con luz tenue. Presencia de familiares. Evitar contención mecánica. Mantener ciclo sueño-vigilia.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dolor neuropático -->
+      <div class="accordion-item">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>⚡ Dolor Neuropático</span>
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <div class="drug-box">
+              <div class="drug-name">Gabapentina</div>
+              <div class="drug-dose">• Inicio: 100-300 mg/noche<br>• Titulación: cada 3-7 días<br>• Dosis útil: 900-1800 mg/día (en 3 tomas)<br>• Ajustar en insuficiencia renal</div>
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Pregabalina</div>
+              <div class="drug-dose">• Inicio: 25-75 mg/12h<br>• Dosis útil: 150-600 mg/día<br>• Titulación más rápida que gabapentina</div>
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Amitriptilina (alternativa)</div>
+              <div class="drug-dose">• 10-25 mg/noche, subir gradualmente<br>• Precaución en ancianos: anticolinérgico</div>
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Dexametasona (compresión nerviosa)</div>
+              <div class="drug-dose">• 4-8 mg/día, reducción progresiva</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Estreñimiento -->
+      <div class="accordion-item">
+        <button class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🔄 Estreñimiento por Opioides</span>
+          <span class="accordion-arrow">▼</span>
+        </button>
+        <div class="accordion-body">
+          <div class="accordion-content">
+            <div class="alert alert-warning">
+              <span class="alert-icon">⚠️</span>
+              <div>TODO paciente que inicie opioides debe recibir laxantes de forma preventiva. No se desarrolla tolerancia al estreñimiento.</div>
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Senósidos (1ª línea)</div>
+              <div class="drug-dose">• 12-36 mg/noche (1-3 comp)<br>• Estimulante del peristaltismo</div>
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Polietilenglicol (Macrogol)</div>
+              <div class="drug-dose">• 1-3 sobres/día<br>• Osmótico. Combinar con estimulante</div>
+            </div>
+            <div class="drug-box">
+              <div class="drug-name">Metilnaltrexona (refractario)</div>
+              <div class="drug-dose">• SC: 8-12 mg/48h<br>• Antagonista opioide periférico<br>• No revierte analgesia central</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SECTION 3: INFUSORS ========== -->
+  <div class="section" id="sec-infusor">
+    <div class="card">
+      <div class="card-title"><span class="icon">💉</span> Vía Subcutánea e Infusores</div>
+
+      <div class="alert alert-danger">
+        <span class="alert-icon">🚫</span>
+        <div><strong>NUNCA mezclar en el mismo infusor:</strong> Dexametasona ni Diclofenaco con otros fármacos. Precipitan en solución y anulan la eficacia de la mezcla.</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Volumen del Infusor</label>
+        <select class="form-control" id="infusorVol">
+          <option value="50">50 ml (velocidad 2 ml/h)</option>
+          <option value="100">100 ml (velocidad 4 ml/h)</option>
+        </select>
+      </div>
+
+      <div class="divider"></div>
+
+      <!-- Drug 1 -->
+      <div class="form-group">
+        <label class="form-label">Fármaco 1</label>
+        <div class="form-row">
+          <select class="form-control inf-drug" id="infDrug1">
+            <option value="">— Seleccionar —</option>
+            <option value="morfina">Morfina (amp 10mg/1ml, 20mg/1ml, 40mg/1ml)</option>
+            <option value="midazolam">Midazolam (amp 15mg/3ml)</option>
+            <option value="haloperidol">Haloperidol (amp 5mg/1ml)</option>
+            <option value="buscapina">Buscapina (amp 20mg/1ml)</option>
+            <option value="levomepro">Levomepromazina (amp 25mg/1ml)</option>
+            <option value="metoclopramida">Metoclopramida (amp 10mg/2ml)</option>
+            <option value="tramadol">Tramadol (amp 100mg/2ml)</option>
+            <option value="ondansetron">Ondansetrón (amp 4mg/2ml)</option>
+            <option value="escopolamina">Escopolamina (amp 0.5mg/1ml)</option>
+          </select>
+          <div>
+            <label class="form-label">mg/24h</label>
+            <input type="number" class="form-control inf-dose" id="infDose1" placeholder="0" min="0" step="any">
+          </div>
+        </div>
+      </div>
+
+      <!-- Drug 2 -->
+      <div class="form-group">
+        <label class="form-label">Fármaco 2</label>
+        <div class="form-row">
+          <select class="form-control inf-drug" id="infDrug2">
+            <option value="">— Ninguno —</option>
+            <option value="morfina">Morfina (amp 10mg/1ml, 20mg/1ml, 40mg/1ml)</option>
+            <option value="midazolam">Midazolam (amp 15mg/3ml)</option>
+            <option value="haloperidol">Haloperidol (amp 5mg/1ml)</option>
+            <option value="buscapina">Buscapina (amp 20mg/1ml)</option>
+            <option value="levomepro">Levomepromazina (amp 25mg/1ml)</option>
+            <option value="metoclopramida">Metoclopramida (amp 10mg/2ml)</option>
+            <option value="tramadol">Tramadol (amp 100mg/2ml)</option>
+            <option value="ondansetron">Ondansetrón (amp 4mg/2ml)</option>
+            <option value="escopolamina">Escopolamina (amp 0.5mg/1ml)</option>
+          </select>
+          <div>
+            <label class="form-label">mg/24h</label>
+            <input type="number" class="form-control inf-dose" id="infDose2" placeholder="0" min="0" step="any">
+          </div>
+        </div>
+      </div>
+
+      <!-- Drug 3 -->
+      <div class="form-group">
+        <label class="form-label">Fármaco 3</label>
+        <div class="form-row">
+          <select class="form-control inf-drug" id="infDrug3">
+            <option value="">— Ninguno —</option>
+            <option value="morfina">Morfina (amp 10mg/1ml, 20mg/1ml, 40mg/1ml)</option>
+            <option value="midazolam">Midazolam (amp 15mg/3ml)</option>
+            <option value="haloperidol">Haloperidol (amp 5mg/1ml)</option>
+            <option value="buscapina">Buscapina (amp 20mg/1ml)</option>
+            <option value="levomepro">Levomepromazina (amp 25mg/1ml)</option>
+            <option value="metoclopramida">Metoclopramida (amp 10mg/2ml)</option>
+            <option value="tramadol">Tramadol (amp 100mg/2ml)</option>
+            <option value="ondansetron">Ondansetrón (amp 4mg/2ml)</option>
+            <option value="escopolamina">Escopolamina (amp 0.5mg/1ml)</option>
+          </select>
+          <div>
+            <label class="form-label">mg/24h</label>
+            <input type="number" class="form-control inf-dose" id="infDose3" placeholder="0" min="0" step="any">
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary mt-3" onclick="calcInfusor()">Calcular Mezcla</button>
+
+      <div class="result-box" id="infusorResult">
+        <h4>💉 Preparación del Infusor</h4>
+        <div id="infusorResultContent"></div>
+      </div>
+    </div>
+
+    <!-- Compatibility matrix -->
+    <div class="card">
+      <div class="card-title"><span class="icon">✅</span> Compatibilidad en Infusor SC</div>
+      <div class="alert alert-danger">
+        <span class="alert-icon">🚫</span>
+        <div><strong>Incompatibles:</strong> Dexametasona y Diclofenaco no deben mezclarse con otros fármacos. Administrar en bolos SC separados.</div>
+      </div>
+      <table class="ref-table">
+        <thead><tr><th>Mezcla</th><th>Compatible</th></tr></thead>
+        <tbody>
+          <tr><td>Morfina + Midazolam</td><td>✅ Sí</td></tr>
+          <tr><td>Morfina + Haloperidol</td><td>✅ Sí</td></tr>
+          <tr><td>Morfina + Buscapina</td><td>✅ Sí</td></tr>
+          <tr><td>Morfina + Levomepromazina</td><td>✅ Sí</td></tr>
+          <tr><td>Morfina + Metoclopramida</td><td>✅ Sí</td></tr>
+          <tr><td>Midazolam + Haloperidol</td><td>✅ Sí</td></tr>
+          <tr><td>Midazolam + Buscapina</td><td>✅ Sí</td></tr>
+          <tr><td>Haloperidol + Levomepromazina</td><td>⚠️ Evitar (misma vía dopaminérgica)</td></tr>
+          <tr><td>Tramadol + Haloperidol</td><td>⚠️ Riesgo QT</td></tr>
+          <tr><td>Dexametasona + cualquiera</td><td>🚫 No</td></tr>
+          <tr><td>Diclofenaco + cualquiera</td><td>🚫 No</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ========== SECTION 4: SCALES ========== -->
+  <div class="section" id="sec-scales">
+    <div class="card">
+      <div class="card-title"><span class="icon">📊</span> Escalas de Valoración</div>
+
+      <!-- Sub-tabs for scales -->
+      <div style="display:flex; gap:6px; margin-bottom:16px; flex-wrap:wrap;">
+        <button class="btn btn-sm btn-primary scale-tab active" data-scale="ppi" onclick="showScale('ppi',this)">PPI</button>
+        <button class="btn btn-sm btn-secondary scale-tab" data-scale="pps" onclick="showScale('pps',this)">PPS</button>
+        <button class="btn btn-sm btn-secondary scale-tab" data-scale="ramsay" onclick="showScale('ramsay',this)">Ramsay</button>
+        <button class="btn btn-sm btn-secondary scale-tab" data-scale="rass" onclick="showScale('rass',this)">RASS</button>
+      </div>
+
+      <!-- PPI -->
+      <div class="scale-panel active" id="scale-ppi">
+        <p class="text-sm text-muted mb-3">Palliative Prognostic Index — Estima supervivencia en pacientes con enfermedad avanzada.</p>
+
+        <label class="form-label">Palliative Performance Scale (PPS)</label>
+        <div class="scale-options" id="ppi-pps">
+          <label class="scale-option"><input type="radio" name="ppi_pps" value="0"> PPS 60-100%<span class="scale-score-badge">0</span></label>
+          <label class="scale-option"><input type="radio" name="ppi_pps" value="2.5"> PPS 30-50%<span class="scale-score-badge">2.5</span></label>
+          <label class="scale-option"><input type="radio" name="ppi_pps" value="4"> PPS 10-20%<span class="scale-score-badge">4</span></label>
+        </div>
+
+        <label class="form-label mt-3">Ingesta Oral</label>
+        <div class="scale-options" id="ppi-oral">
+          <label class="scale-option"><input type="radio" name="ppi_oral" value="0"> Normal o levemente reducida<span class="scale-score-badge">0</span></label>
+          <label class="scale-option"><input type="radio" name="ppi_oral" value="1"> Moderadamente reducida<span class="scale-score-badge">1</span></label>
+          <label class="scale-option"><input type="radio" name="ppi_oral" value="2.5"> Solo sorbos o nula<span class="scale-score-badge">2.5</span></label>
+        </div>
+
+        <label class="form-label mt-3">Edemas</label>
+        <div class="scale-options">
+          <label class="scale-option"><input type="radio" name="ppi_edema" value="0"> No<span class="scale-score-badge">0</span></label>
+          <label class="scale-option"><input type="radio" name="ppi_edema" value="1"> Sí<span class="scale-score-badge">1</span></label>
+        </div>
+
+        <label class="form-label mt-3">Disnea en reposo</label>
+        <div class="scale-options">
+          <label class="scale-option"><input type="radio" name="ppi_dyspnea" value="0"> No<span class="scale-score-badge">0</span></label>
+          <label class="scale-option"><input type="radio" name="ppi_dyspnea" value="3.5"> Sí<span class="scale-score-badge">3.5</span></label>
+        </div>
+
+        <label class="form-label mt-3">Delirium</label>
+        <div class="scale-options">
+          <label class="scale-option"><input type="radio" name="ppi_delirium" value="0"> No<span class="scale-score-badge">0</span></label>
+          <label class="scale-option"><input type="radio" name="ppi_delirium" value="4"> Sí<span class="scale-score-badge">4</span></label>
+        </div>
+
+        <button class="btn btn-primary mt-4" onclick="calcPPI()">Calcular PPI</button>
+        <div id="ppiResult" class="mt-3"></div>
+      </div>
+
+      <!-- PPS (Palliative Performance Scale) -->
+      <div class="scale-panel" id="scale-pps" style="display:none;">
+        <p class="text-sm text-muted mb-3">Palliative Performance Scale (PPS v2) — Evalúa estado funcional en pacientes paliativos. Valora 5 dimensiones: deambulación, actividad/evidencia de enfermedad, autocuidado, ingesta y nivel de conciencia.</p>
+
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ️</span>
+          <div>Selecciona el nivel que mejor se ajuste al estado <strong>global</strong> del paciente. Usa la columna de deambulación como eje principal y ajusta según las demás dimensiones.</div>
+        </div>
+
+        <label class="form-label">Deambulación y Actividad</label>
+        <div class="scale-options">
+          <label class="scale-option"><input type="radio" name="pps_score" value="100">
+            <div><strong>PPS 100%</strong> — Deambulación completa. Actividad normal, sin evidencia de enfermedad. Autocuidado completo. Ingesta normal. Conciencia plena.</div>
+            <span class="scale-score-badge">100</span>
+          </label>
+          <label class="scale-option"><input type="radio" name="pps_score" value="90">
+            <div><strong>PPS 90%</strong> — Deambulación completa. Actividad normal, alguna evidencia de enfermedad. Autocuidado completo. Ingesta normal. Conciencia plena.</div>
+            <span class="scale-score-badge">90</span>
+          </label>
+          <label class="scale-option"><input type="radio" name="pps_score" value="80">
+            <div><strong>PPS 80%</strong> — Deambulación completa. Actividad normal con esfuerzo, alguna evidencia de enfermedad. Autocuidado completo. Ingesta normal o reducida. Conciencia plena.</div>
+            <span class="scale-score-badge">80</span>
+          </label>
+          <label class="scale-option"><input type="radio" name="pps_score" value="70">
+            <div><strong>PPS 70%</strong> — Deambulación reducida. No puede realizar actividad laboral normal. Enfermedad significativa. Autocuidado completo. Ingesta normal o reducida. Conciencia plena.</div>
+            <span class="scale-score-badge">70</span>
+          </label>
+          <label class="scale-option"><input type="radio" name="pps_score" value="60">
+            <div><strong>PPS 60%</strong> — Deambulación reducida. No puede hacer tareas domésticas ni hobbies. Enfermedad significativa. Necesita asistencia ocasional. Ingesta normal o reducida. Conciencia plena o con períodos de confusión.</div>
+            <span class="scale-score-badge">60</span>
+          </label>
+          <label class="scale-option"><input type="radio" name="pps_score" value="50">
+            <div><strong>PPS 50%</strong> — Principalmente sentado/acostado. Enfermedad extensa. Necesita ayuda considerable. Ingesta normal o reducida. Conciencia plena o somnolencia ± confusión.</div>
+            <span class="scale-score-badge">50</span>
+          </label>
+          <label class="scale-option"><input type="radio" name="pps_score" value="40">
+            <div><strong>PPS 40%</strong> — Principalmente en cama. Enfermedad extensa. Necesita asistencia para casi todo. Ingesta reducida. Conciencia plena/somnoliente ± confusión.</div>
+            <span class="scale-score-badge">40</span>
+          </label>
+          <label class="scale-option"><input type="radio" name="pps_score" value="30">
+            <div><strong>PPS 30%</strong> — Encamado totalmente. Enfermedad extensa. Dependencia total. Ingesta mínima (sorbos). Conciencia plena/somnoliente ± confusión.</div>
+            <span class="scale-score-badge">30</span>
+          </label>
+          <label class="scale-option"><input type="radio" name="pps_score" value="20">
+            <div><strong>PPS 20%</strong> — Encamado totalmente. Enfermedad extensa. Dependencia total. Solo cuidados de boca. Conciencia plena/somnoliente ± confusión.</div>
+            <span class="scale-score-badge">20</span>
+          </label>
+          <label class="scale-option"><input type="radio" name="pps_score" value="10">
+            <div><strong>PPS 10%</strong> — Encamado totalmente. Enfermedad extensa. Dependencia total. Solo cuidados de boca. Somnoliento o en coma ± confusión.</div>
+            <span class="scale-score-badge">10</span>
+          </label>
+          <label class="scale-option"><input type="radio" name="pps_score" value="0">
+            <div><strong>PPS 0%</strong> — Fallecido.</div>
+            <span class="scale-score-badge">0</span>
+          </label>
+        </div>
+
+        <button class="btn btn-primary mt-4" onclick="calcPPS()">Evaluar PPS</button>
+        <div id="ppsResult" class="mt-3"></div>
+
+        <!-- Reference table -->
+        <div class="mt-4">
+          <div class="divider"></div>
+          <p class="form-label">Tabla resumen PPS v2</p>
+          <table class="ref-table">
+            <thead>
+              <tr><th>PPS</th><th>Deambulación</th><th>Autocuidado</th><th>Ingesta</th><th>Conciencia</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>100%</strong></td><td>Completa</td><td>Completo</td><td>Normal</td><td>Plena</td></tr>
+              <tr><td><strong>90%</strong></td><td>Completa</td><td>Completo</td><td>Normal</td><td>Plena</td></tr>
+              <tr><td><strong>80%</strong></td><td>Completa</td><td>Completo</td><td>Normal/↓</td><td>Plena</td></tr>
+              <tr><td><strong>70%</strong></td><td>Reducida</td><td>Completo</td><td>Normal/↓</td><td>Plena</td></tr>
+              <tr><td><strong>60%</strong></td><td>Reducida</td><td>Asist. ocasional</td><td>Normal/↓</td><td>Plena/confusión</td></tr>
+              <tr><td><strong>50%</strong></td><td>Sentado/acostado</td><td>Asist. considerable</td><td>Normal/↓</td><td>Plena/somnolencia</td></tr>
+              <tr><td><strong>40%</strong></td><td>En cama</td><td>Asist. casi total</td><td>Reducida</td><td>Plena/somnolencia ±</td></tr>
+              <tr><td><strong>30%</strong></td><td>Encamado</td><td>Dependencia total</td><td>Sorbos</td><td>Plena/somnolencia ±</td></tr>
+              <tr><td><strong>20%</strong></td><td>Encamado</td><td>Dependencia total</td><td>Cuidados boca</td><td>Plena/somnolencia ±</td></tr>
+              <tr><td><strong>10%</strong></td><td>Encamado</td><td>Dependencia total</td><td>Cuidados boca</td><td>Somnoliento/coma</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Ramsay -->
+      <div class="scale-panel" id="scale-ramsay" style="display:none;">
+        <p class="text-sm text-muted mb-3">Escala de Sedación de Ramsay — Monitorización de nivel de sedación.</p>
+
+        <div class="scale-options">
+          <label class="scale-option"><input type="radio" name="ramsay" value="1"> <div><strong>Nivel 1:</strong> Ansioso, agitado o inquieto</div></label>
+          <label class="scale-option"><input type="radio" name="ramsay" value="2"> <div><strong>Nivel 2:</strong> Cooperador, orientado, tranquilo</div></label>
+          <label class="scale-option"><input type="radio" name="ramsay" value="3"> <div><strong>Nivel 3:</strong> Responde solo a órdenes verbales</div></label>
+          <label class="scale-option"><input type="radio" name="ramsay" value="4"> <div><strong>Nivel 4:</strong> Respuesta rápida a estímulo glabelar o auditivo fuerte</div></label>
+          <label class="scale-option"><input type="radio" name="ramsay" value="5"> <div><strong>Nivel 5:</strong> Respuesta lenta a estímulo glabelar o auditivo fuerte</div></label>
+          <label class="scale-option"><input type="radio" name="ramsay" value="6"> <div><strong>Nivel 6:</strong> Sin respuesta a estímulos</div></label>
+        </div>
+
+        <button class="btn btn-primary mt-4" onclick="calcRamsay()">Evaluar</button>
+        <div id="ramsayResult" class="mt-3"></div>
+      </div>
+
+      <!-- RASS -->
+      <div class="scale-panel" id="scale-rass" style="display:none;">
+        <p class="text-sm text-muted mb-3">Richmond Agitation-Sedation Scale (RASS) — Evaluación de agitación y sedación.</p>
+
+        <div class="scale-options">
+          <label class="scale-option"><input type="radio" name="rass" value="4"> <div><strong>+4 Combativo:</strong> Violento, peligro para el personal</div></label>
+          <label class="scale-option"><input type="radio" name="rass" value="3"> <div><strong>+3 Muy agitado:</strong> Se retira tubos/catéteres, agresivo</div></label>
+          <label class="scale-option"><input type="radio" name="rass" value="2"> <div><strong>+2 Agitado:</strong> Movimientos frecuentes sin propósito</div></label>
+          <label class="scale-option"><input type="radio" name="rass" value="1"> <div><strong>+1 Inquieto:</strong> Ansioso pero sin movimientos agresivos</div></label>
+          <label class="scale-option"><input type="radio" name="rass" value="0"> <div><strong>0 Alerta y calmado</strong></div></label>
+          <label class="scale-option"><input type="radio" name="rass" value="-1"> <div><strong>-1 Somnoliento:</strong> No completamente alerta, despierta con la voz (>10s)</div></label>
+          <label class="scale-option"><input type="radio" name="rass" value="-2"> <div><strong>-2 Sedación leve:</strong> Despierta brevemente con la voz, contacto visual (<10s)</div></label>
+          <label class="scale-option"><input type="radio" name="rass" value="-3"> <div><strong>-3 Sedación moderada:</strong> Movimiento o apertura ocular a la voz, sin contacto visual</div></label>
+          <label class="scale-option"><input type="radio" name="rass" value="-4"> <div><strong>-4 Sedación profunda:</strong> Sin respuesta a la voz, movimiento a estímulo físico</div></label>
+          <label class="scale-option"><input type="radio" name="rass" value="-5"> <div><strong>-5 No despertable:</strong> Sin respuesta a voz ni estímulo físico</div></label>
+        </div>
+
+        <button class="btn btn-primary mt-4" onclick="calcRASS()">Evaluar</button>
+        <div id="rassResult" class="mt-3"></div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="app-footer">
+  <span class="footer-warning">⚕ Esta app es una ayuda a la decisión clínica. No sustituye el juicio médico.</span><br>
+  Datos basados en GPC Osteba y Protocolos SECPAL 2023. Versión 1.0 — Uso offline.
+</footer>
+
+<script>
+/* ===========================
+   NAVIGATION
+   =========================== */
+document.querySelectorAll('.nav-tab').forEach(tab => {
+  tab.addEventListener('click', function() {
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    this.classList.add('active');
+    document.getElementById('sec-' + this.dataset.section).classList.add('active');
+  });
+});
+
+/* ===========================
+   ACCORDION
+   =========================== */
+function toggleAccordion(btn) {
+  const body = btn.nextElementSibling;
+  const isOpen = btn.classList.contains('open');
+
+  // Close all in same card
+  btn.closest('.card').querySelectorAll('.accordion-header').forEach(h => {
+    h.classList.remove('open');
+    h.nextElementSibling.style.maxHeight = null;
+  });
+
+  if (!isOpen) {
+    btn.classList.add('open');
+    body.style.maxHeight = body.scrollHeight + 'px';
+  }
+}
+
+/* ===========================
+   SCALE TABS
+   =========================== */
+function showScale(id, btn) {
+  document.querySelectorAll('.scale-panel').forEach(p => p.style.display = 'none');
+  document.querySelectorAll('.scale-tab').forEach(t => {
+    t.classList.remove('btn-primary');
+    t.classList.add('btn-secondary');
+    t.classList.remove('active');
+  });
+  document.getElementById('scale-' + id).style.display = 'block';
+  btn.classList.add('btn-primary', 'active');
+  btn.classList.remove('btn-secondary');
+}
+
+/* Click highlight for scale options */
+document.addEventListener('change', function(e) {
+  if (e.target.type === 'radio') {
+    const group = e.target.closest('.scale-options');
+    if (group) {
+      group.querySelectorAll('.scale-option').forEach(o => o.classList.remove('selected'));
+      e.target.closest('.scale-option').classList.add('selected');
+    }
+  }
+});
+
+/* ===========================
+   OPIOID ROTATION CALCULATOR
+   =========================== */
+
+// Equianalgesia to oral morphine mg/day
+const OPIOID_TO_MO = {
+  morfina_oral:     { factor: 1,     unit: 'mg/día' },
+  morfina_sc:       { factor: 2,     unit: 'mg/día' },   // 15mg SC = 30mg oral → ×2
+  oxicodona_oral:   { factor: 1.75,  unit: 'mg/día' },   // 15-20mg = 30mg MO → ×1.5-2, mid=1.75
+  fentanilo_td:     { factor: 2.4,   unit: 'mcg/h' },    // mcg/h × 2.4 = mg/24h MO
+  hidromorfona_oral: { factor: 5,    unit: 'mg/día' },   // 6mg = 30mg MO → ×5
+  tapentadol_oral:  { factor: 0.33,  unit: 'mg/día' },   // ~100mg = 30mg MO → ×0.3
+  tramadol_oral:    { factor: 0.2,   unit: 'mg/día' },   // 150mg = 30mg MO → ×0.2
+};
+
+// Route adjustment (relative to oral)
+const ROUTE_FACTOR = {
+  oral: 1,
+  sc:   2,     // oral:sc = 2:1
+  iv:   3,     // oral:iv = 3:1
+  td:   1,     // handled separately for fentanilo
+};
+
+let lastConvertedDose = 0;
+let lastConvertedUnit = '';
+let lastTargetDrug = '';
+
+function calcOpioid() {
+  const fromDrug = document.getElementById('opioidFrom').value;
+  const toDrug = document.getElementById('opioidTo').value;
+  const doseFrom = parseFloat(document.getElementById('doseFrom').value);
+  const routeTo = document.getElementById('routeTo').value;
+
+  if (!fromDrug || !toDrug || isNaN(doseFrom) || doseFrom <= 0) {
+    alert('Por favor, completa todos los campos con valores válidos.');
+    return;
+  }
+
+  // Step 1: Convert source to oral morphine equivalent (MEDD)
+  let medd;
+  if (fromDrug === 'fentanilo_td') {
+    medd = doseFrom * 2.4; // mcg/h → mg/24h morphine oral
+  } else {
+    medd = doseFrom * OPIOID_TO_MO[fromDrug].factor;
+  }
+
+  // Step 2: Convert from oral morphine to target drug
+  let targetDose;
+  let targetUnit;
+
+  if (toDrug === 'fentanilo_td') {
+    targetDose = medd / 2.4; // mg/24h MO → mcg/h fentanilo
+    targetUnit = 'mcg/h';
+  } else {
+    targetDose = medd / OPIOID_TO_MO[toDrug].factor;
+
+    // Apply route conversion for target
+    if (toDrug.includes('oral') && routeTo === 'sc') {
+      targetDose = targetDose / 2;
+      targetUnit = 'mg/día SC';
+    } else if (toDrug.includes('oral') && routeTo === 'iv') {
+      targetDose = targetDose / 3;
+      targetUnit = 'mg/día IV';
+    } else if (toDrug === 'morfina_sc' && routeTo === 'oral') {
+      targetDose = targetDose * 2;
+      targetUnit = 'mg/día Oral';
+    } else {
+      targetUnit = OPIOID_TO_MO[toDrug].unit;
+    }
+  }
+
+  lastConvertedDose = targetDose;
+  lastConvertedUnit = targetUnit;
+  lastTargetDrug = toDrug;
+
+  showOpioidResult(targetDose, targetUnit, medd, false, 0);
+}
+
+function showOpioidResult(dose, unit, medd, reduced, pct) {
+  const box = document.getElementById('opioidResult');
+  const content = document.getElementById('opioidResultContent');
+  const drugNames = {
+    morfina_oral: 'Morfina Oral',
+    morfina_sc: 'Morfina SC',
+    oxicodona_oral: 'Oxicodona Oral',
+    fentanilo_td: 'Fentanilo TD',
+    hidromorfona_oral: 'Hidromorfona Oral',
+    tapentadol_oral: 'Tapentadol Oral',
+    tramadol_oral: 'Tramadol Oral',
+  };
+
+  const fromName = drugNames[document.getElementById('opioidFrom').value] || '';
+  const toName = drugNames[lastTargetDrug] || '';
+
+  let html = `
+    <div class="result-item">
+      <span class="result-label">Morfina Oral Equivalente (MEDD)</span>
+      <span class="result-value">${medd.toFixed(1)} mg/día</span>
+    </div>
+    <div class="result-item">
+      <span class="result-label">${toName}${reduced ? ' (con reducción ' + pct + '%)' : ''}</span>
+      <span class="result-value large">${dose.toFixed(1)} ${unit}</span>
+    </div>
+  `;
+
+  if (reduced) {
+    html += `<div class="alert alert-warning mt-2"><span class="alert-icon">⚠️</span><div>Dosis reducida un ${pct}% por tolerancia cruzada incompleta. Valorar según situación clínica.</div></div>`;
+  }
+
+  content.innerHTML = html;
+  box.classList.add('visible');
+  document.getElementById('opioidSafetyBtns').style.display = 'flex';
+
+  // Rescue doses
+  showRescue(dose, unit, toName);
+}
+
+function applyReduction(pct) {
+  if (lastConvertedDose <= 0) return;
+  const reduced = lastConvertedDose * (1 - pct / 100);
+  const fromDrug = document.getElementById('opioidFrom').value;
+  const doseFrom = parseFloat(document.getElementById('doseFrom').value);
+  let medd;
+  if (fromDrug === 'fentanilo_td') {
+    medd = doseFrom * 2.4;
+  } else {
+    medd = doseFrom * OPIOID_TO_MO[fromDrug].factor;
+  }
+  showOpioidResult(reduced, lastConvertedUnit, medd, true, pct);
+}
+
+function showRescue(totalDose, unit, drugName) {
+  const rescue6 = totalDose / 6;
+  const rescue10 = totalDose / 10;
+  const rescueBox = document.getElementById('rescueResult');
+  const rescueContent = document.getElementById('rescueContent');
+
+  rescueContent.innerHTML = `
+    <div class="result-item">
+      <span class="result-label">Rescate 1/6 de dosis total</span>
+      <span class="result-value">${rescue6.toFixed(1)} ${unit.replace('/día', '')}</span>
+    </div>
+    <div class="result-item">
+      <span class="result-label">Rescate 1/10 de dosis total</span>
+      <span class="result-value">${rescue10.toFixed(1)} ${unit.replace('/día', '')}</span>
+    </div>
+    <p class="text-sm text-muted mt-2">Administrar cada 4h si dolor (máx 6 rescates/día). Reevaluar si ≥3 rescates/día.</p>
+  `;
+  rescueBox.classList.add('visible');
+}
+
+// Update label when fentanilo selected
+document.getElementById('opioidFrom').addEventListener('change', function() {
+  const lbl = document.getElementById('lblDoseFrom');
+  const routeSel = document.getElementById('routeFrom');
+  if (this.value === 'fentanilo_td') {
+    lbl.textContent = 'Dosis (mcg/h)';
+    routeSel.value = 'td';
+  } else {
+    lbl.textContent = 'Dosis (mg/día)';
+    if (this.value.includes('oral')) routeSel.value = 'oral';
+    else if (this.value.includes('sc')) routeSel.value = 'sc';
+  }
+});
+
+/* ===========================
+   INFUSOR CALCULATOR
+   =========================== */
+const DRUG_AMPOULES = {
+  morfina:         { mg_per_amp: 20,  ml_per_amp: 1,   label: 'Morfina 20mg/1ml' },
+  midazolam:       { mg_per_amp: 15,  ml_per_amp: 3,   label: 'Midazolam 15mg/3ml' },
+  haloperidol:     { mg_per_amp: 5,   ml_per_amp: 1,   label: 'Haloperidol 5mg/1ml' },
+  buscapina:       { mg_per_amp: 20,  ml_per_amp: 1,   label: 'Buscapina 20mg/1ml' },
+  levomepro:       { mg_per_amp: 25,  ml_per_amp: 1,   label: 'Levomepromazina 25mg/1ml' },
+  metoclopramida:  { mg_per_amp: 10,  ml_per_amp: 2,   label: 'Metoclopramida 10mg/2ml' },
+  tramadol:        { mg_per_amp: 100, ml_per_amp: 2,   label: 'Tramadol 100mg/2ml' },
+  ondansetron:     { mg_per_amp: 4,   ml_per_amp: 2,   label: 'Ondansetrón 4mg/2ml' },
+  escopolamina:    { mg_per_amp: 0.5, ml_per_amp: 1,   label: 'Escopolamina 0.5mg/1ml' },
+};
+
+function calcInfusor() {
+  const totalVol = parseInt(document.getElementById('infusorVol').value);
+  const drugs = [];
+  let totalDrugVol = 0;
+  let hasIncompat = false;
+
+  for (let i = 1; i <= 3; i++) {
+    const drugId = document.getElementById('infDrug' + i).value;
+    const dose = parseFloat(document.getElementById('infDose' + i).value);
+    if (!drugId || isNaN(dose) || dose <= 0) continue;
+
+    const amp = DRUG_AMPOULES[drugId];
+    const numAmps = Math.ceil(dose / amp.mg_per_amp);
+    const mlNeeded = (dose / amp.mg_per_amp) * amp.ml_per_amp;
+
+    drugs.push({
+      id: drugId,
+      label: amp.label,
+      dose: dose,
+      numAmps: numAmps,
+      mlNeeded: parseFloat(mlNeeded.toFixed(2)),
+    });
+    totalDrugVol += mlNeeded;
+  }
+
+  if (drugs.length === 0) {
+    alert('Introduce al menos un fármaco con dosis válida.');
+    return;
+  }
+
+  // Check for incompatibilities
+  const drugIds = drugs.map(d => d.id);
+  const warnings = [];
+
+  if (drugIds.includes('haloperidol') && drugIds.includes('levomepro')) {
+    warnings.push('⚠️ Haloperidol + Levomepromazina: misma vía dopaminérgica, evitar combinación.');
+  }
+  if (drugIds.includes('tramadol') && drugIds.includes('haloperidol')) {
+    warnings.push('⚠️ Tramadol + Haloperidol: riesgo de prolongación QT.');
+  }
+
+  const salineVol = Math.max(0, totalVol - totalDrugVol);
+
+  let html = '';
+
+  if (totalDrugVol > totalVol) {
+    html += `<div class="alert alert-danger"><span class="alert-icon">🚫</span><div>El volumen total de fármacos (${totalDrugVol.toFixed(1)} ml) excede la capacidad del infusor (${totalVol} ml). Reduce dosis o usa un infusor mayor.</div></div>`;
+  }
+
+  warnings.forEach(w => {
+    html += `<div class="alert alert-warning"><span class="alert-icon">⚠️</span><div>${w}</div></div>`;
+  });
+
+  drugs.forEach(d => {
+    html += `
+      <div class="result-item">
+        <span class="result-label">${d.label}</span>
+        <span class="result-value">${d.dose} mg → ${d.numAmps} amp (${d.mlNeeded} ml)</span>
+      </div>
+    `;
+  });
+
+  html += `<div class="divider"></div>`;
+  html += `
+    <div class="result-item">
+      <span class="result-label">Volumen fármacos total</span>
+      <span class="result-value">${totalDrugVol.toFixed(1)} ml</span>
+    </div>
+    <div class="result-item">
+      <span class="result-label fw-bold">Suero Fisiológico (SF 0.9%)</span>
+      <span class="result-value large">${salineVol.toFixed(1)} ml</span>
+    </div>
+    <div class="result-item">
+      <span class="result-label">Volumen final infusor</span>
+      <span class="result-value">${totalVol} ml (${totalVol === 50 ? '2 ml/h — 24h' : '4 ml/h — 24h'})</span>
+    </div>
+  `;
+
+  const box = document.getElementById('infusorResult');
+  document.getElementById('infusorResultContent').innerHTML = html;
+  box.classList.add('visible');
+}
+
+/* ===========================
+   SCALE CALCULATORS
+   =========================== */
+
+function getRadioValue(name) {
+  const el = document.querySelector(`input[name="${name}"]:checked`);
+  return el ? parseFloat(el.value) : null;
+}
+
+function calcPPI() {
+  const pps = getRadioValue('ppi_pps');
+  const oral = getRadioValue('ppi_oral');
+  const edema = getRadioValue('ppi_edema');
+  const dyspnea = getRadioValue('ppi_dyspnea');
+  const delirium = getRadioValue('ppi_delirium');
+
+  if ([pps, oral, edema, dyspnea, delirium].some(v => v === null)) {
+    alert('Por favor, completa todas las variables del PPI.');
+    return;
+  }
+
+  const score = pps + oral + edema + dyspnea + delirium;
+  let interp, cls;
+
+  if (score <= 4) {
+    interp = 'Supervivencia estimada > 6 semanas';
+    cls = 'score-good';
+  } else if (score <= 6) {
+    interp = 'Supervivencia estimada 3-6 semanas';
+    cls = 'score-moderate';
+  } else {
+    interp = 'Supervivencia estimada < 3 semanas';
+    cls = 'score-poor';
+  }
+
+  document.getElementById('ppiResult').innerHTML = `
+    <div class="score-result ${cls}">
+      <div class="score-number">${score.toFixed(1)}</div>
+      <div class="score-label">PPI Score</div>
+      <div class="score-interp">${interp}</div>
+    </div>
+  `;
+}
+
+function calcPPS() {
+  const val = getRadioValue('pps_score');
+  if (val === null) { alert('Selecciona un nivel de PPS.'); return; }
+  const v = parseInt(val);
+
+  let interp, cls, implications;
+
+  if (v === 0) {
+    document.getElementById('ppsResult').innerHTML = '';
+    return;
+  } else if (v >= 70) {
+    cls = 'score-good';
+    interp = 'Estado funcional conservado';
+    implications = 'Fase estable. Puede mantener actividad ambulatoria. Revisar objetivos terapéuticos y planificación anticipada de decisiones.';
+  } else if (v >= 50) {
+    cls = 'score-moderate';
+    interp = 'Deterioro funcional significativo';
+    implications = 'Fase de declive. Considerar intensificar apoyo domiciliario. Revisar adecuación de tratamientos activos. Prever necesidades de cuidados y anticipar posibles crisis.';
+  } else if (v >= 30) {
+    cls = 'score-poor';
+    interp = 'Dependencia elevada — Fase avanzada';
+    implications = 'Pronóstico limitado (semanas). Priorizar confort. Valorar vía SC si disfagia. Preparar familia para situación de últimos días. PPS 30% se correlaciona con mediana de supervivencia de ~10 días.';
+  } else {
+    cls = 'score-poor';
+    interp = 'Situación de últimos días';
+    implications = 'Pronóstico de días. Activar protocolo de agonía. Asegurar medicación SC de rescate disponible (morfina, midazolam, buscapina). Información y acompañamiento a familia.';
+  }
+
+  // PPI correlation
+  let ppiCorrelation = '';
+  if (v >= 60) {
+    ppiCorrelation = 'Correspondencia PPI: PPS ≥60% = 0 puntos en el componente PPS del PPI.';
+  } else if (v >= 30) {
+    ppiCorrelation = 'Correspondencia PPI: PPS 30-50% = 2.5 puntos en el componente PPS del PPI.';
+  } else {
+    ppiCorrelation = 'Correspondencia PPI: PPS 10-20% = 4 puntos en el componente PPS del PPI.';
+  }
+
+  document.getElementById('ppsResult').innerHTML = `
+    <div class="score-result ${cls}">
+      <div class="score-number">PPS ${v}%</div>
+      <div class="score-label">${interp}</div>
+      <div class="score-interp">${implications}</div>
+    </div>
+    <div class="alert alert-info mt-3">
+      <span class="alert-icon">📊</span>
+      <div>${ppiCorrelation}</div>
+    </div>
+  `;
+}
+
+function calcRamsay() {
+  const val = getRadioValue('ramsay');
+  if (val === null) { alert('Selecciona un nivel.'); return; }
+
+  const interps = {
+    1: { text: 'Inadecuado — Paciente ansioso/agitado. Considerar ajuste terapéutico.', cls: 'score-poor' },
+    2: { text: 'Óptimo — Paciente tranquilo, cooperador y orientado. Nivel ideal de sedación consciente.', cls: 'score-good' },
+    3: { text: 'Sedación leve — Responde a órdenes. Aceptable según objetivo clínico.', cls: 'score-good' },
+    4: { text: 'Sedación moderada — Respuesta rápida a estímulos. Monitorizar.', cls: 'score-moderate' },
+    5: { text: 'Sedación profunda — Respuesta lenta. Valorar reducción si no es objetivo de sedación paliativa.', cls: 'score-moderate' },
+    6: { text: 'No responde — Sedación muy profunda. Confirmar si es objetivo terapéutico (sedación paliativa).', cls: 'score-poor' },
+  };
+
+  const i = interps[val];
+  document.getElementById('ramsayResult').innerHTML = `
+    <div class="score-result ${i.cls}">
+      <div class="score-number">Ramsay ${val}</div>
+      <div class="score-interp">${i.text}</div>
+    </div>
+  `;
+}
+
+function calcRASS() {
+  const val = getRadioValue('rass');
+  if (val === null) { alert('Selecciona un nivel.'); return; }
+  const v = parseInt(val);
+
+  let text, cls;
+  if (v >= 3) {
+    text = 'Agitación severa — Riesgo para paciente y cuidadores. Intervención farmacológica urgente.';
+    cls = 'score-poor';
+  } else if (v >= 1) {
+    text = 'Agitación leve-moderada — Valorar causas reversibles y ajustar tratamiento.';
+    cls = 'score-moderate';
+  } else if (v === 0) {
+    text = 'Alerta y calmado — Estado óptimo.';
+    cls = 'score-good';
+  } else if (v >= -2) {
+    text = 'Sedación leve — Aceptable según contexto clínico y objetivos del paciente.';
+    cls = 'score-good';
+  } else if (v >= -3) {
+    text = 'Sedación moderada — Monitorizar. Valorar si es el nivel objetivo.';
+    cls = 'score-moderate';
+  } else {
+    text = 'Sedación profunda a no despertable — Confirmar si es el objetivo terapéutico (sedación paliativa). Monitorizar respiración.';
+    cls = 'score-poor';
+  }
+
+  const sign = v > 0 ? '+' : '';
+  document.getElementById('rassResult').innerHTML = `
+    <div class="score-result ${cls}">
+      <div class="score-number">RASS ${sign}${v}</div>
+      <div class="score-interp">${text}</div>
+    </div>
+  `;
+}
+</script>
+</body>
+</html>
